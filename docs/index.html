@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're invited</title>
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#cfe0f0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-src https://docs.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/goudy-bookletter-1911.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+<main id="gate">
+  <form id="gate-form">
+    <svg class="gate-art" viewBox="0 0 300 130" aria-hidden="true">
+      <path class="sprig" d="M22 84C52 62 78 60 104 72S150 88 178 70S238 52 280 80"/>
+      <path class="sprig thin" d="M20 87C53 64 79 63 103 75S152 90 180 72S239 56 281 82M128 80C122 98 136 106 141 98S132 88 129 97M222 63C228 44 214 36 210 45S220 53 222 44"/>
+      <image href="art/leaf-2.webp" width="84" height="84" transform="translate(36 -8) rotate(-14 42 62)"/>
+      <image href="art/leaf-6.webp" width="78" height="78" transform="translate(66 24) rotate(168 39 57)"/>
+      <image href="art/leaf-3.webp" width="78" height="78" transform="translate(166 -4) rotate(16 39 57)"/>
+      <image href="art/leaf-4.webp" width="76" height="76" transform="translate(200 6) rotate(156 38 56)"/>
+      <image href="art/flower-1.webp" width="66" height="66" transform="translate(114 30)"/>
+      <image href="art/flower-2.webp" width="44" height="44" transform="translate(0 60)"/>
+      <image href="art/flower-1.webp" width="42" height="42" transform="translate(260 58) rotate(30 21 21)"/>
+    </svg>
+    <h1>You're invited</h1>
+    <label for="password">Enter the password from your invitation</label>
+    <div class="gate-row">
+      <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+      <button class="button" type="submit">Come in</button>
+    </div>
+    <label class="show"><input type="checkbox" id="show"> Show password</label>
+    <p id="gate-message" role="alert"></p>
+  </form>
+  <noscript><p>This site needs JavaScript turned on to open.</p></noscript>
+</main>
+
+<div id="site" hidden></div>
+<script src="app.js" defer></script>
+</body>
+</html>

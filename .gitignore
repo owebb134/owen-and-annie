@@ -1,0 +1,10 @@
+# Personal files: these must never reach the public repository.
+/private/
+/photos/
+/info.txt
+/font.webp
+/pencil-style/
+
+# Tooling
+/.venv/
+__pycache__/
