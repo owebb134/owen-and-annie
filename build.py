@@ -41,6 +41,11 @@ def get_salt():
     return f.read_bytes()
 
 
+def version(data):
+    """A short fingerprint added to file addresses, so browsers never reuse an old copy."""
+    return "?v=" + hashlib.sha256(data).hexdigest()[:10]
+
+
 def encrypt(key, data):
     nonce = os.urandom(12)
     return nonce + AESGCM(key).encrypt(nonce, data, None)
@@ -95,6 +100,10 @@ def build():
 
     shutil.copytree(SRC, OUT, dirs_exist_ok=True)
     (OUT / ".nojekyll").touch()
+    page = (OUT / "index.html").read_text(encoding="utf8")
+    for name in ("app.js", "style.css"):
+        page = page.replace(f'"{name}"', f'"{name}{version((OUT / name).read_bytes())}"')
+    (OUT / "index.html").write_text(page, encoding="utf8", newline="\n")
     data = OUT / "data"
     data.mkdir(exist_ok=True)
     for old in data.glob("photo-*.bin"):
@@ -102,8 +111,9 @@ def build():
 
     for i, p in enumerate(photos, 1):
         image, (p["w"], p["h"]) = shrink(ROOT / "photos" / p.pop("file"))
-        p["src"] = f"data/photo-{i:02}.bin"
-        (OUT / p["src"]).write_bytes(encrypt(key, image))
+        name, locked = f"data/photo-{i:02}.bin", encrypt(key, image)
+        (OUT / name).write_bytes(locked)
+        p["src"] = name + version(locked)
 
     hero = cfg.get("hero", {})
     if hero.get("image"):
@@ -111,8 +121,9 @@ def build():
         if not path.is_file():
             fail(f"can't find the picture {path.relative_to(ROOT)}")
         image, (hero["w"], hero["h"]) = shrink(path, 1800)
-        hero["src"] = "data/hero.bin"
-        (OUT / hero["src"]).write_bytes(encrypt(key, image))
+        locked = encrypt(key, image)
+        (OUT / "data/hero.bin").write_bytes(locked)
+        hero["src"] = "data/hero.bin" + version(locked)
 
     body = json.dumps(cfg, default=lambda v: v.isoformat() if isinstance(v, (datetime.date, datetime.time)) else str(v))
     (data / "site.json").write_text(json.dumps({
@@ -128,10 +139,16 @@ def build():
             print(f"  Still to add: {label}")
 
 
+class Preview(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+
 if __name__ == "__main__":
     build()
     if "--serve" in sys.argv:
-        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=OUT)
+        handler = functools.partial(Preview, directory=OUT)
         print("Preview: http://localhost:8000  (Ctrl+C to stop)")
         http.server.ThreadingHTTPServer.request_queue_size = 64
         http.server.ThreadingHTTPServer(("127.0.0.1", 8000), handler).serve_forever()

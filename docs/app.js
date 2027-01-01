@@ -111,7 +111,7 @@ function show(info) {
     face.load().then(f => document.fonts.add(f)).catch(() => { /* the standard font stays */ });
   }
 
-  const nav = [["day", "The Day"], photos.length && ["photos", "Photos"], ["travel", "Travel"], ["registry", "Registry"], ["faqs", "FAQs"], ["rsvp", "RSVP"]].filter(Boolean);
+  const nav = [["timeline", "Timeline"], photos.length && ["photos", "Photos"], ["travel", "Travel"], ["registry", "Registry"], ["faqs", "FAQs"], ["rsvp", "RSVP"]].filter(Boolean);
   const menu = el("button", { class: "menu", type: "button", "aria-expanded": "false", "aria-controls": "nav" }, "Menu");
   const bar = el("header", { class: "bar" }, el("a", { class: "brand", href: "#home" }, couple.site_name), menu,
     el("nav", { id: "nav" }, nav.map(([id, text]) => el("a", { href: "#" + id }, text))));
@@ -128,15 +128,15 @@ function show(info) {
       el("p", { class: "when" }, el("span", {}, day(begins, wedding.timezone)), " ", el("span", {}, wedding.location_line)), clock), art);
   countdown(clock, begins, ends);
 
-  /* The day */
+  /* Timeline */
   const days = [...new Set(timeline.map(t => t.day))];
-  const theDay = section("day", "The Day", "",
-    el("p", { class: "lede" }, rich(couple.welcome)),
+  const theDay = section("timeline", "Timeline", "",
+    couple.welcome && el("p", { class: "lede" }, rich(couple.welcome)),
     el("div", { class: "actions", style: "margin-bottom:56px" },
       el("button", { class: "button", type: "button", onclick: () => saveCalendar(info, names, begins, ends) }, "Add to calendar")),
     days.map(d => [el("h3", { class: "day" }, d), el("ol", { class: "events" },
       timeline.filter(t => t.day === d).map(t => el("li", {}, el("span", { class: "time" }, t.time),
-        el("div", {}, el("h3", {}, t.title), el("p", {}, t.place), t.text && el("p", { class: "quiet" }, rich(t.text))))))]).flat());
+        el("div", {}, el("h3", {}, t.title), t.place && el("p", {}, t.place), t.text && el("p", { class: "quiet" }, rich(t.text))))))]).flat());
 
   /* Photos */
   const gallery = photos.length && section("photos", "The Two of Us", "blue", slideshow(photos, info.slideshow?.seconds ?? 5));
@@ -159,7 +159,7 @@ function show(info) {
 
   /* Registry */
   const gifts = section("registry", "Registry", "tint", el("p", { class: "lede" }, rich(registry.note)),
-    el("div", { class: "actions" }, registry.url ? link(registry.url, `Visit our ${registry.store} registry`, "button")
+    el("div", { class: "actions" }, registry.url ? link(registry.url, "Visit our registry", "button")
       : el("p", { class: "quiet" }, "We're still putting it together, so check back soon.")));
 
   /* FAQs */
@@ -231,7 +231,7 @@ function saveCalendar(info, names, begins, ends) {
   const stamp = d => d.toISOString().replace(/[-:]|\.\d+/g, "");
   const safe = s => s.replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n");
   const fold = line => line.replace(/(.{60})(?=.)/gu, "$1\r\n ");
-  const plan = (info.timeline || []).map(t => `${t.day}, ${t.time}: ${t.title}, ${t.place}`).join("\n");
+  const plan = (info.timeline || []).map(t => `${t.day}, ${t.time}: ${[t.title, t.place].filter(Boolean).join(", ")}`).join("\n");
   const where = info.places?.[0] ? `${info.places[0].name}, ${info.places[0].address}` : info.wedding.location_line;
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding//EN", "BEGIN:VEVENT",
     `UID:wedding-${stamp(begins)}@invite`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(begins)}`, `DTEND:${stamp(ends)}`,
