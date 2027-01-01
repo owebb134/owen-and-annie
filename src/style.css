@@ -58,8 +58,6 @@ a:hover { text-decoration-thickness: 2px; }
   cursor: pointer;
 }
 .button:hover { background: #1d3324; }
-.button.plain { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px currentColor; }
-.button.plain:hover { background: rgb(255 255 255 / .5); }
 
 /* ---- Botanical pieces ---- */
 .sprig { fill: none; stroke: #6d5b42; stroke-width: 2.6; stroke-linecap: round; opacity: .85; }
@@ -193,9 +191,6 @@ section h2 { margin-bottom: .7em; }
 .button.icon { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0; }
 .button.icon span { display: grid; }
 .button.icon path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.controls { flex-wrap: wrap; }
-.controls .plain { min-height: 48px; min-width: 4em; padding-inline: .4em; margin-left: auto; }
-@media (min-width: 620px) { .controls .plain { margin-left: 0; } }
 .controls p { min-width: 4.1em; text-align: center; }
 
 .places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 36px 48px; margin-bottom: 52px; }

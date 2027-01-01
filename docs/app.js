@@ -318,17 +318,10 @@ function slideshow(photos, seconds) {
   const box = el("div", { class: "slides" }, track, controls);
 
   /* It moves by itself, but waits while someone is pointing at it, touching it,
-     using the keyboard on it, has scrolled away, or has pressed Pause. */
-  let playing = seconds > 0 && !still.matches, visible = false, hovering = false, touching = false, since = Date.now();
-  const toggle = el("button", { class: "button plain", type: "button" });
-  const say = () => {
-    toggle.textContent = playing ? "Pause" : "Play";
-    toggle.setAttribute("aria-label", playing ? "Pause the slideshow" : "Play the slideshow");
-    count.setAttribute("aria-live", playing ? "off" : "polite");
-  };
-  toggle.addEventListener("click", () => { playing = !playing; since = Date.now(); say(); });
-  if (seconds > 0) controls.append(toggle);
-  say();
+     using the keyboard on it, or has scrolled away. */
+  const playing = seconds > 0 && !still.matches;
+  let visible = false, hovering = false, touching = false, since = Date.now();
+  count.setAttribute("aria-live", playing ? "off" : "polite");
 
   const rest = () => { since = Date.now(); };
   box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && matchMedia("(hover: hover)").matches) hovering = true; });
@@ -337,10 +330,10 @@ function slideshow(photos, seconds) {
   for (const type of ["touchend", "touchcancel"]) track.addEventListener(type, () => { touching = false; rest(); }, { passive: true });
   track.addEventListener("scroll", rest, { passive: true });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; rest(); }, { threshold: .4 }).observe(track);
-  if (seconds > 0) {
+  if (playing) {
     setInterval(() => {
       const busy = hovering || touching || document.hidden || !visible || track.matches(":focus-visible") || controls.querySelector(":focus-visible");
-      if (!playing || busy) rest();
+      if (busy) rest();
       else if (Date.now() - since >= seconds * 1000) { rest(); go(now + 1); }
     }, 250);
   }
